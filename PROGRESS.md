@@ -3,11 +3,13 @@
 ## Done
 - P0 Setup: git identity, scaffold, venv, requirements, config, `.env.example`, LICENSE, docs skeleton, `/health`.
 
+- P1 Data: schema for source.db/app.db, read-only + read-write connections, audit chain module, deterministic seed (45 employees, 6 apps, 176 accounts, 13 planted scenarios), ground_truth.json, reset_demo().
+
 ## In progress
-- P1 Data
+- P2 Detection
 
 ## Next
-- P2 Detection, P3 Trust layer, P4 Workflow, P5 LLM, P6 UI, P7 Containment, P8 Deploy, P9 Docs, P10 QA
+- P3 Trust layer, P4 Workflow, P5 LLM, P6 UI, P7 Containment, P8 Deploy, P9 Docs, P10 QA
 
 ## Known issues
 - None yet.
