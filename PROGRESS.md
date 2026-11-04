@@ -1,26 +1,59 @@
 # Progress
 
-## Done
-- P0 Setup: git identity, scaffold, venv, requirements, config, `.env.example`, LICENSE, docs skeleton, `/health`.
+## Status: all phases P0–P10 done
 
-- P1 Data: schema for source.db/app.db, read-only + read-write connections, audit chain module, deterministic seed (45 employees, 6 apps, 176 accounts, 13 planted scenarios), ground_truth.json, reset_demo().
-- P2 Detection: R1–R10, precedence, exceptions (accepted risks), scoring, deterministic rule→action mapping. 12 findings = 12 planted risks, 0 false positives, break-glass suppressed.
-- P3 Trust layer: scrypt auth, signed session cookie, app-wide CSRF dependency, role checks with audited 403s, login rate limit, security headers/CSP, executor with 4 preconditions + replay protection, read-only enforcement tests, audit chain tests.
-- P4 Workflow: durable engine (claim via conditional UPDATE, derived next steps, 3 attempts, 30 s stuck reset), startup recovery with `system:worker_resumed`, crash hook `POST /demo/crash-after`, run page + HTMX progress partial + Recovered banner. Verified manually: crash (exit 137) → restart → resumed at enrich:4, 12/12 explanations, 0 duplicates.
-- P5 LLM: Vultr client (OpenAI SDK, timeout 30, max_retries 2, GET /models auto-selection, cached), prompts with <untrusted_data> blocks, strict schemas, canary + URL tripwires, one repair retry for malformed output, template fallbacks, call logging, budgets, Ask. Tested with a fake model and a mocked Vultr HTTP endpoint.
-- P6 UI: dashboard (KPIs, time-saved assumption, chain badge, demo controls), run page, findings (filters, sort, accepted-risk tab), hero finding page (evidence, score breakdown, LLM/Template badge, proposal, decision form with disabled-reason, copyable ticket, history), approvals with bulk (non-critical only), audit log (filters, pages, HTMX verify), printable summary, Ask, JSON API, /health. Smoke test passes on a live server; Playwright check at 1280px and 390px: no console/CSP errors, no horizontal overflow.
-- P7 Containment: 7 live self-tests (scratch copies for destructive ones, real in-process HTTP 403 for test 7, optional real-model call for test 4), each audited as system:containment_test; permission matrix; inline SVG architecture diagram. Verified 7/7 in the browser.
-- P8 Deploy: hardened systemd unit (verified with systemd-analyze apart from the venv path), Caddyfile for sslip.io, idempotent setup_vm.sh, update.sh (bash -n + shellcheck clean), DEPLOY.md (beginner steps, troubleshooting, credits, cost table, checklist), scripts/estimate_run_cost.py, scripts/check_llm.py. Fixed: blank values in .env now fall back to defaults.
-- P9 Docs: README (Vultr section, screenshots list, run/test/deploy, limitations, roadmap), ARCHITECTURE (components, flows, state machine, scoring tables), SECURITY (threat model, permission matrix), DEMO_SCRIPT, SUBMISSION, REQUIREMENTS traceability (all referenced tests verified to exist).
+| Phase | Result |
+|---|---|
+| P0 Setup | Repo scaffold, config, `.env.example`, LICENSE, docs skeleton, `/health` |
+| P1 Data | Two databases (read-only agent connection), deterministic seed: 45 employees, 6 apps, 176 accounts, 13 planted scenarios, `data/ground_truth.json`, one-click reset |
+| P2 Detection | Rules R1–R10, precedence, exceptions → accepted risks, scoring, rule → action map. 12 findings = 12 planted risks, **0 false positives**, break-glass suppressed |
+| P3 Trust layer | scrypt auth, signed sessions, app-wide CSRF, roles with audited 403s, rate limits, CSP/security headers, executor with 4 preconditions + replay protection, hash-chained audit log with append-only triggers |
+| P4 Workflow | Durable engine (atomic claim, derived next steps, 3 attempts, stuck-step reset), startup recovery (`system:worker_resumed`), crash hook, live run page with Recovered banner |
+| P5 LLM | Vultr Serverless Inference client (auto model selection), `<untrusted_data>` prompts, strict schemas, canary/URL tripwires, one repair retry, template fallbacks, fingerprint cache, budgets, Ask |
+| P6 UI | Dashboard, run, findings (+ accepted risks), hero finding page, approvals (+ bulk), audit (+ verify), printable summary, Ask, JSON API, `/health` |
+| P7 Containment | 7 live self-tests, all PASS; permission matrix; architecture diagram |
+| P8 Deploy | systemd unit, Caddyfile (sslip.io), idempotent `setup_vm.sh`, `update.sh`, DEPLOY.md with credits/cost section, `estimate_run_cost.py`, `check_llm.py` |
+| P9 Docs | README, REQUIREMENTS (traceability), ARCHITECTURE, SECURITY, DEMO_SCRIPT, SUBMISSION, DECISIONS |
+| P10 Final QA | Fresh clone → install → `cp .env.example .env` → run → smoke test PASS; 111 tests pass; ruff + shellcheck clean; crash (exit 137) → restart → resumed at `enrich:4`, 12/12 explanations, 0 duplicates |
 
-## In progress
-- P10 Final QA
+Stretch: **Ask AccessGuard** is built. **CSV upload** and **CSV export** were not built (first items in the cut order).
 
-## Next
-- P4 Workflow, P5 LLM, P6 UI, P7 Containment, P8 Deploy, P9 Docs, P10 QA
+## Verification commands
 
-## Known issues
-- The build sandbox could not reach api.vultrinference.com (proxy 403), so the live-key path was verified only against a mocked Vultr endpoint. On the VM run `.venv/bin/python scripts/check_llm.py` to confirm the key and model.
+```bash
+.venv/bin/pytest
+```
 
-## Manual steps for you
-- Replace the git email `areeba.khlaiq@users.noreply.github.com` with your real GitHub email: `git config user.email "you@example.com"` (history can be rewritten with `git rebase -r --root --exec 'git commit --amend --reset-author --no-edit'`).
+```bash
+.venv/bin/ruff check .
+```
+
+```bash
+.venv/bin/python scripts/smoke_test.py --base-url http://127.0.0.1:8000 --password 'AccessGuard-Demo-2026'
+```
+
+## Known issues / limitations
+
+- The build environment could not reach `api.vultrinference.com` (network policy), so the live-key path was verified
+  only with the real OpenAI SDK against a mocked Vultr HTTP endpoint (`tests/test_llm_guardrails.py::test_vultr_client_against_mock_endpoint`).
+  On the VM, run `scripts/check_llm.py` before recording.
+- Vultr's live model list was not visible during the build; the auto-selection preference list is a best guess
+  (set `VULTR_MODEL` to pin a model).
+- In template mode (no key) the Recovered banner shows 0 model calls; with a key it shows explain calls equal to unique findings.
+- Single process, SQLite: one VM, one uvicorn worker by design.
+- The smoke test approves one real (simulated) fix; press **Reset demo data** afterwards.
+
+## What you need to do manually
+
+1. Set your real git email if you prefer it over `areeba.khlaiq@users.noreply.github.com`:
+   `git config user.email "you@example.com"`, then optionally rewrite history with
+   `git rebase -r --root --exec 'git commit --amend --reset-author --no-edit'`.
+2. Push the repository to GitHub and make it public (the default branch should be `main`, which `setup_vm.sh` deploys; pass `BRANCH=` otherwise).
+3. Redeem the $200 Vultr credit (Billing → gift code) and confirm Remaining Credit.
+4. Create **one** Cloud Compute VM (Ubuntu 24.04, smallest plan with ≥ 1 GB RAM).
+5. Get a Vultr Serverless Inference API key.
+6. SSH in and run `sudo bash setup_vm.sh` (see DEPLOY.md), put the key in `/opt/accessguard/.env`, restart, run `scripts/check_llm.py`.
+7. Run `scripts/smoke_test.py` against the public URL, then **Reset demo data**.
+8. Take the 5 screenshots listed in README.md (save to `docs/screenshots/`) and fill in the live URL.
+9. Record the 3-minute video following DEMO_SCRIPT.md.
+10. Submit on lablab.ai using SUBMISSION.md (before the deadline); check the credit balance after the first run and after a day.
