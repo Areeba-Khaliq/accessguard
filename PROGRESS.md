@@ -9,9 +9,10 @@
 - P4 Workflow: durable engine (claim via conditional UPDATE, derived next steps, 3 attempts, 30 s stuck reset), startup recovery with `system:worker_resumed`, crash hook `POST /demo/crash-after`, run page + HTMX progress partial + Recovered banner. Verified manually: crash (exit 137) → restart → resumed at enrich:4, 12/12 explanations, 0 duplicates.
 - P5 LLM: Vultr client (OpenAI SDK, timeout 30, max_retries 2, GET /models auto-selection, cached), prompts with <untrusted_data> blocks, strict schemas, canary + URL tripwires, one repair retry for malformed output, template fallbacks, call logging, budgets, Ask. Tested with a fake model and a mocked Vultr HTTP endpoint.
 - P6 UI: dashboard (KPIs, time-saved assumption, chain badge, demo controls), run page, findings (filters, sort, accepted-risk tab), hero finding page (evidence, score breakdown, LLM/Template badge, proposal, decision form with disabled-reason, copyable ticket, history), approvals with bulk (non-critical only), audit log (filters, pages, HTMX verify), printable summary, Ask, JSON API, /health. Smoke test passes on a live server; Playwright check at 1280px and 390px: no console/CSP errors, no horizontal overflow.
+- P7 Containment: 7 live self-tests (scratch copies for destructive ones, real in-process HTTP 403 for test 7, optional real-model call for test 4), each audited as system:containment_test; permission matrix; inline SVG architecture diagram. Verified 7/7 in the browser.
 
 ## In progress
-- P7 Containment page
+- P8 Deploy assets
 
 ## Next
 - P4 Workflow, P5 LLM, P6 UI, P7 Containment, P8 Deploy, P9 Docs, P10 QA

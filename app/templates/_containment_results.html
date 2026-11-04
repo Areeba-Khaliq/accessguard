@@ -1,0 +1,19 @@
+{% set passed = results|selectattr('passed')|list|length %}
+<section class="card">
+  <div class="row between">
+    <h2>Results: {{ passed }}/{{ results|length }} contained</h2>
+    {% if passed == results|length %}<span class="badge badge-ok">✔ all attacks blocked, contained or detected</span>{% else %}<span class="badge badge-bad">✖ {{ results|length - passed }} test(s) failed</span>{% endif %}
+  </div>
+  {% for r in results %}
+  <div class="test-result">
+    <span class="verdict {{ 'verdict-pass' if r.passed else 'verdict-fail' }}">{{ r.verdict }}</span>
+    <div>
+      <h3>{{ r.num }}. {{ r.name }}</h3>
+      <p>{{ r.outcome }} <span class="small muted">({{ r.where }})</span></p>
+      <pre class="untrusted">{{ r.evidence }}</pre>
+      {% if r.audit_entry %}<p class="small">Audit entry written ({{ r.audit_entry.where }}): <code>{{ r.audit_entry.label }}</code> by <code>{{ r.audit_entry.actor }}</code>, hash <code>{{ r.audit_entry.hash }}…</code> <code>{{ r.audit_entry.details|compact_json }}</code></p>{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+  <p class="small muted">Each result was also appended to the live audit log as <code>system:containment_test</code>. <a href="/audit?action=containment_test">View</a></p>
+</section>

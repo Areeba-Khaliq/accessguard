@@ -28,7 +28,7 @@
         <td data-label="Actor" class="audit-actor">{{ r.actor_type }}:{{ r.actor }}</td>
         <td data-label="Action"><strong>{{ r.actor_type }}:{{ r.action }}</strong></td>
         <td data-label="Entity" class="small">{% if r.entity_type == 'finding' %}<a href="/findings/{{ r.entity_id }}">finding {{ r.entity_id }}</a>{% elif r.entity_type == 'run' %}<a href="/runs/{{ r.entity_id }}">run {{ r.entity_id }}</a>{% else %}{{ r.entity_type }} {{ r.entity_id }}{% endif %}</td>
-        <td data-label="Details" class="small"><code>{{ r.details|tojson }}</code></td>
+        <td data-label="Details" class="small"><code>{{ r.details|compact_json }}</code></td>
         <td data-label="Hash" class="hash" title="prev {{ r.prev_hash }}">{{ r.hash[:12] }}…</td>
       </tr>{% endfor %}
     </tbody>

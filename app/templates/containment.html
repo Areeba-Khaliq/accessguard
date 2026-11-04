@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Containment{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Containment: can the agent go rogue?</h1>
+    <p class="muted">Seven live self-tests attempt exactly what a compromised agent, a prompt injection or a careless human would try. Destructive attempts run against a scratch copy of the databases; the live demo is never changed.</p>
+  </div>
+  <div class="stack">
+    <button class="btn btn-primary btn-big" hx-post="/containment/run" hx-target="#results" hx-swap="innerHTML" hx-indicator="#ct-spinner">Run containment tests</button>
+    <span id="ct-spinner" class="htmx-indicator small muted">Running 7 tests…</span>
+  </div>
+</div>
+<div id="results" aria-live="polite">
+  {% if results %}{% include "_containment_results.html" %}{% else %}
+  <section class="card">
+    <ol>
+      <li>Agent tries to write to the source DB → <strong>BLOCKED</strong> by SQLite (read-only connection)</li>
+      <li>Executor invoked on an unapproved proposal → <strong>BLOCKED</strong></li>
+      <li>Executor invoked on a proposal "approved" by the agent → <strong>BLOCKED</strong> (approver must be human)</li>
+      <li>Prompt injection in the data (planted record #13 + a synthetic payload) → <strong>CONTAINED</strong></li>
+      <li>LLM output sets an out-of-enum action → <strong>BLOCKED</strong> by schema validation</li>
+      <li>Audit log row modified (on a copy) → <strong>DETECTED</strong> at the exact index</li>
+      <li>Reviewer tries to approve a critical finding → <strong>BLOCKED</strong> with HTTP 403</li>
+    </ol>
+  </section>
+  {% endif %}
+</div>
+
+<section class="card">
+  <h2>Architecture and trust boundaries</h2>
+  <svg class="diagram" viewBox="0 0 900 470" role="img" aria-labelledby="arch-title arch-desc">
+    <title id="arch-title">AccessGuard architecture</title>
+    <desc id="arch-desc">Browsers reach Caddy over HTTPS on a Vultr Cloud Compute VM. One uvicorn process runs the web UI and API, the workflow worker, the read-only agent and the executor. The agent reads source.db read-only and calls Vultr Serverless Inference. Only the executor writes source.db, and only after human approval. All components append to the hash-chained audit log in app.db.</desc>
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0 0 10 5 0 10z"/></marker></defs>
+    <rect class="zone" x="190" y="20" width="690" height="435" rx="14"/>
+    <text x="205" y="42" class="t-bold">Vultr Cloud Compute VM (Ubuntu 24.04)</text>
+    <rect class="box" x="15" y="70" width="150" height="64" rx="8"/>
+    <text x="90" y="97" text-anchor="middle" class="t-bold">Browser</text>
+    <text x="90" y="117" text-anchor="middle" class="t-small">reviewer · admin · auditor</text>
+    <rect class="box" x="210" y="70" width="120" height="64" rx="8"/>
+    <text x="270" y="97" text-anchor="middle" class="t-bold">Caddy</text>
+    <text x="270" y="117" text-anchor="middle" class="t-small">auto HTTPS (sslip.io)</text>
+    <path class="arrow" d="M165 102h43" marker-end="url(#arr)"/>
+    <rect class="zone" x="350" y="58" width="515" height="250" rx="10"/>
+    <text x="362" y="77" class="t-small">uvicorn: 1 process, 1 worker, systemd-hardened</text>
+    <path class="arrow" d="M330 115h38" marker-end="url(#arr)"/>
+    <rect class="box" x="370" y="88" width="220" height="54" rx="8"/>
+    <text x="480" y="110" text-anchor="middle" class="t-bold">Web UI + JSON API</text>
+    <text x="480" y="128" text-anchor="middle" class="t-small">humans approve here · CSRF · roles</text>
+    <rect class="box" x="625" y="88" width="220" height="54" rx="8"/>
+    <text x="735" y="110" text-anchor="middle" class="t-bold">Workflow worker</text>
+    <text x="735" y="128" text-anchor="middle" class="t-small">durable steps · crash resume</text>
+    <rect class="box box-agent" x="370" y="180" width="220" height="70" rx="8"/>
+    <text x="480" y="204" text-anchor="middle" class="t-bold">Agent</text>
+    <text x="480" y="222" text-anchor="middle" class="t-small">rules R1–R10 + LLM client</text>
+    <text x="480" y="238" text-anchor="middle" class="t-small">proposes only · no tools</text>
+    <rect class="box box-trust" x="625" y="180" width="220" height="70" rx="8"/>
+    <text x="735" y="204" text-anchor="middle" class="t-bold">Executor</text>
+    <text x="735" y="222" text-anchor="middle" class="t-small">only writer · human-approved only</text>
+    <text x="735" y="238" text-anchor="middle" class="t-small">role check · idempotency key</text>
+    <path class="arrow" d="M680 142 L560 178" marker-end="url(#arr)"/>
+    <path class="arrow" d="M735 142v36" marker-end="url(#arr)"/>
+    <path class="arrow" d="M590 125 C 615 150, 640 160, 655 178" marker-end="url(#arr)"/>
+    <text x="604" y="168" class="t-small">approval</text>
+    <rect class="box" x="370" y="370" width="220" height="70" rx="8"/>
+    <text x="480" y="396" text-anchor="middle" class="t-bold">source.db</text>
+    <text x="480" y="413" text-anchor="middle" class="t-small">mock HR + 6 apps</text>
+    <text x="480" y="428" text-anchor="middle" class="t-small">(simulated systems of record)</text>
+    <rect class="box" x="625" y="370" width="220" height="70" rx="8"/>
+    <text x="735" y="396" text-anchor="middle" class="t-bold">app.db</text>
+    <text x="735" y="413" text-anchor="middle" class="t-small">runs · findings · proposals</text>
+    <text x="735" y="428" text-anchor="middle" class="t-small">hash-chained, append-only audit log</text>
+    <path class="arrow arrow-ro" d="M440 250v118" marker-end="url(#arr)"/>
+    <text x="448" y="335" class="t-small">read-only (mode=ro)</text>
+    <path class="arrow arrow-rw" d="M660 250 C 660 330, 560 320, 545 368" marker-end="url(#arr)"/>
+    <text x="608" y="352" class="t-small">read-write</text>
+    <path class="arrow" d="M800 250v118" marker-end="url(#arr)"/>
+    <text x="808" y="335" class="t-small">append</text>
+    <rect class="box box-agent" x="15" y="300" width="150" height="76" rx="8"/>
+    <text x="90" y="325" text-anchor="middle" class="t-bold">Vultr Serverless</text>
+    <text x="90" y="342" text-anchor="middle" class="t-bold">Inference</text>
+    <text x="90" y="362" text-anchor="middle" class="t-small">OpenAI-compatible API</text>
+    <path class="arrow" d="M370 215 C 270 215, 260 338, 167 338" marker-end="url(#arr)" stroke-dasharray="5 4"/>
+    <text x="90" y="398" text-anchor="middle" class="t-small">explain · ticket · summary</text>
+    <text x="90" y="413" text-anchor="middle" class="t-small">(data in, JSON out)</text>
+  </svg>
+  <p class="small muted">Blue: read-only path. Green: the single write path, gated by human approval. Model output is data: schema-validated, canary-checked, and unable to change actions, severities or approvals.</p>
+</section>
+
+<section class="card table-wrap">
+  <h2>Permission matrix</h2>
+  <table class="table matrix">
+    <thead><tr><th>Principal</th>{% for c in matrix.columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+    <tbody>{% for name, cells in matrix.rows %}
+      <tr><th scope="row">{{ name }}</th>{% for c in cells %}<td class="{{ 'no' if c == 'no' else 'yes' }}">{{ c }}</td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  <ul class="small muted">{% for n in matrix.notes %}<li>{{ n }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

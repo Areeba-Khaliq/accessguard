@@ -26,7 +26,12 @@ def _humanize(value: Any) -> str:
     return str(value).replace("_", " ")
 
 
+def _compact_json(value: Any) -> str:
+    return json.dumps(value, sort_keys=True, default=str, ensure_ascii=False)
+
+
 templates.env.filters["pretty_json"] = _pretty_json
+templates.env.filters["compact_json"] = _compact_json
 templates.env.filters["humanize"] = _humanize
 
 

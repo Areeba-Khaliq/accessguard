@@ -125,7 +125,7 @@
     <thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
     <tbody>{% for h in d.history %}
       <tr><td>{{ h.id }}</td><td class="small nowrap">{{ h.ts }}</td><td class="audit-actor">{{ h.actor_type }}:{{ h.actor }}</td><td>{{ h.action|humanize }}</td>
-          <td class="small"><code>{{ h.details|tojson }}</code></td></tr>{% endfor %}
+          <td class="small"><code>{{ h.details|compact_json }}</code></td></tr>{% endfor %}
     </tbody></table></div>
   {% else %}<p class="empty">No history yet.</p>{% endif %}
 </section>

@@ -31,3 +31,5 @@ One line per decision made without asking.
 - Ask AccessGuard answers only from the latest run's findings JSON; cited ids must be a subset of the findings provided, else the answer is rejected.
 - Approvals queue, dashboard KPIs and Ask use the latest run; older runs stay browsable at /runs and /findings?run=N.
 - The JSON API is read-only and uses the same session cookie as the UI (state changes go through CSRF-protected forms only).
+- Containment test 7 signs a short-lived session cookie for the seeded `reviewer` user (with the app's own secret) and POSTs through the real middleware stack, so it needs no password and proves a genuine HTTP 403; if no critical proposal is open it runs the same decision function on a scratch copy.
+- Containment test 4 makes one real model call on the planted record only when a key is configured (logged as task `containment`), otherwise it uses a simulated compromised-model reply.
