@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Review run #{{ v.run.id }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Review run #{{ v.run.id }}</h1>
+    <p class="muted">Started by <strong>{{ v.run.created_by }}</strong> at {{ v.run.created_at }}{% if v.run.finished_at %} · finished {{ v.run.finished_at }}{% endif %}</p>
+  </div>
+  <div class="row">
+    <a class="btn" href="/findings?run={{ v.run.id }}">Findings</a>
+    <a class="btn" href="/approvals">Approvals</a>
+    <a class="btn" href="/summary/{{ v.run.id }}">Executive summary</a>
+  </div>
+</div>
+{% include "_run_progress.html" %}
+{% endblock %}

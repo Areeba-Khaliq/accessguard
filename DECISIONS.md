@@ -20,3 +20,9 @@ One line per decision made without asking.
 - The demo password is shown on the login page when `DEMO_MODE=1` (judges need it); if `DEMO_PASSWORD` is empty a fixed default is used and documented.
 - Executor marks an approved proposal `blocked` when the approver is non-human/unknown/under-privileged, so it can't be silently retried; replay is refused both by check and by the `executions` primary key.
 - Session cookie `Secure` flag is controlled by `COOKIE_SECURE` (set to 1 by the VM setup script) because Starlette's flag is static.
+- One model call per finding returns both the explanation and the ticket draft (one JSON object), so "LLM calls == findings" holds exactly and cost is halved versus two calls.
+- Explanations are cached by finding fingerprint across runs (`explanations.cached_from`); the Recovered banner reports explanations and model calls against unique findings and shows duplicate counts (all 0).
+- `llm_calls` rows are written in the same transaction as the explanation they produced, so a crash can never cause a logged-but-unsaved (and then repeated) call.
+- Starting a review while another run is pending/running returns the active run instead of creating a second one (double-click safe).
+- In demo mode the worker pauses 0.35 s between steps (`STEP_DELAY`) so the live timeline is watchable even in template mode; tests use 0.
+- `scripts/run_forever.sh` imitates systemd's `Restart=always` for local crash demos.

@@ -1,0 +1,52 @@
+<div id="run-progress" class="progress-block"
+     {% if v.polling %}hx-get="/runs/{{ v.run.id }}/progress" hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if v.recovery %}
+  {% set r = v.recovery %}
+  <section class="card banner-recovered" aria-live="polite">
+    <h2>✔ Recovered after a crash</h2>
+    <p>The process died mid-review{% if r.crashes %} (demo crash hook, exit code {{ r.crashes[0].exit_code }}){% endif %} and was restarted. The worker resumed from persisted state; nothing ran twice.</p>
+    <dl>
+      <div><dt>Steps done before crash</dt><dd>{{ r.first.steps_done_before_restart }}</dd></div>
+      <div><dt>Resumed at step</dt><dd><code>{{ r.first.resumed_at_step }}</code></dd></div>
+      <div><dt>LLM explain calls / unique findings</dt><dd>{{ r.explain_calls }} / {{ r.unique_findings }}</dd></div>
+      <div><dt>Explanations / findings</dt><dd>{{ r.explanations }} / {{ r.findings }}</dd></div>
+      <div><dt>Duplicate model calls</dt><dd>{{ r.duplicate_calls }}</dd></div>
+      <div><dt>Duplicate findings / proposals</dt><dd>{{ r.duplicate_findings }} / {{ r.duplicate_proposals }}</dd></div>
+    </dl>
+    {% if r.explain_calls == 0 %}<p class="small muted">Template mode (no model key): 0 model calls were made, so there was nothing to duplicate.</p>{% endif %}
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <div class="row between">
+      <h2>Workflow <span class="status status-{{ v.run.status }}">{{ v.run.status|humanize }}</span></h2>
+      <span class="small muted">{{ v.steps_done }}/{{ v.steps_total }} steps done{% if v.current_step and v.polling %} · now: <code>{{ v.current_step }}</code>{% endif %}</span>
+    </div>
+    <progress max="{{ v.steps_total or 1 }}" value="{{ v.steps_done }}" aria-label="Run progress"></progress>
+    <ol class="timeline">
+      {% for p in v.phases %}
+      <li>
+        <span class="dot dot-{{ p.status }}" aria-hidden="true"></span>
+        <span class="step-name">{{ p.label }}</span>
+        <span class="step-detail">{{ p.detail }}</span>
+        <span class="small status status-{{ 'done' if p.status == 'done' else ('failed' if p.status == 'failed' else ('running' if p.status == 'active' else 'pending')) }}">{{ {'done': 'done', 'active': 'in progress', 'waiting': 'waiting', 'failed': 'failed'}[p.status] }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% for s in v.failed_steps %}
+    <p class="alert alert-error">Step <code>{{ s.step_name }}{% if s.item_key %}:{{ s.item_key }}{% endif %}</code> failed after {{ s.attempts }} attempts: {{ s.error }}</p>
+    {% endfor %}
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><div class="label">Findings</div><div class="value">{{ v.findings }}</div></div>
+    <div class="kpi"><div class="label">Awaiting decision</div><div class="value">{{ v.proposals.get('proposed', 0) }}</div></div>
+    <div class="kpi"><div class="label">Executed fixes</div><div class="value">{{ v.proposals.get('executed', 0) }}</div></div>
+    <div class="kpi"><div class="label">LLM calls this run / budget</div><div class="value">{{ v.llm_calls }} / {{ v.llm_budget }}</div>
+      <div class="hint">{% if not v.run.llm_allowed %}runs-per-hour budget reached: templates{% elif llm_configured %}Vultr Serverless Inference{% else %}no key: templates{% endif %}</div></div>
+  </section>
+  {% if v.run.status in ('awaiting_review', 'completed') %}
+  <p class="row"><a class="btn btn-primary" href="/findings?run={{ v.run.id }}">Review {{ v.findings }} findings →</a>
+     <a class="btn" href="/summary/{{ v.run.id }}">Executive summary</a></p>
+  {% endif %}
+</div>

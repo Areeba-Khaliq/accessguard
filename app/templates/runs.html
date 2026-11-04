@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Review runs{% endblock %}
+{% block content %}
+<h1>Review runs</h1>
+<div class="card table-wrap">
+  {% if runs %}
+  <table class="table responsive">
+    <thead><tr><th>Run</th><th>Status</th><th>Started</th><th>By</th><th>Findings</th><th></th></tr></thead>
+    <tbody>
+    {% for r in runs %}
+      <tr>
+        <td data-label="Run"><a href="/runs/{{ r.id }}">#{{ r.id }}</a></td>
+        <td data-label="Status"><span class="status status-{{ r.status }}">{{ r.status|humanize }}</span></td>
+        <td data-label="Started">{{ r.created_at }}</td>
+        <td data-label="By">{{ r.created_by }}</td>
+        <td data-label="Findings">{{ r.findings }}</td>
+        <td data-label=""><a href="/summary/{{ r.id }}">Summary</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No review runs yet. Start one from the dashboard.</p>{% endif %}
+</div>
+{% endblock %}

@@ -48,5 +48,16 @@ def render(request: Request, name: str, status_code: int = 200, **ctx: Any) -> H
         version=VERSION,
         role_labels=ROLE_LABEL,
         active=ctx.get("active", ""),
+        flashes=pop_flashes(request),
     )
     return templates.TemplateResponse(request, name, ctx, status_code=status_code)
+
+
+def flash(request: Request, message: str, kind: str = "ok") -> None:
+    """Queue a one-time message for the next rendered page."""
+    request.session.setdefault("flash", [])
+    request.session["flash"] = [*request.session["flash"], {"kind": kind, "message": message}][-3:]
+
+
+def pop_flashes(request: Request) -> list[dict[str, str]]:
+    return request.session.pop("flash", []) or []
