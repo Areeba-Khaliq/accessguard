@@ -11,3 +11,8 @@ One line per decision made without asking.
 - Each account carries a single role; a person with two roles in one app has two account rows (needed for SoD checks).
 - Added `accepted_risks`, `executions` tables and a few extra columns (`llm_calls.run_id`, `review_runs.llm_allowed`, `proposals.execution_result`, `explanations.cached_from`) beyond the spec schema; they back features the spec requires (exceptions tab, replay protection, budget, cache).
 - ruff line length is 120 to keep the seed roster table readable.
+- Rule precedence per account: if R1/R2/R9 (revoke) fires, narrower rules on that account are dropped; if R6 fires, R3/R4/R8/R10 are dropped; R4 defers to R10 for transferred employees. Avoids duplicate tickets for one fix.
+- R5 vs R7: SoD rows whose `rule_id` starts with `SELF-` are self-approval pairs (R7); all others are R5. Lena Ortiz therefore fires R7.
+- R8 and the no-MFA modifier skip `service` accounts (non-interactive); R9 applies to `personal` accounts only (shared/service ownerless accounts are R6, break-glass is governed by exceptions).
+- Baseline lookup picks the most specific matching `title_pattern` (fnmatch); with no matching row the default is read-only.
+- Fingerprints use stable facts (dates, roles), never "days since", so they do not change from one day to the next.
