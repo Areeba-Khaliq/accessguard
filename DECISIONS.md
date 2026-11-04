@@ -26,3 +26,6 @@ One line per decision made without asking.
 - Starting a review while another run is pending/running returns the active run instead of creating a second one (double-click safe).
 - In demo mode the worker pauses 0.35 s between steps (`STEP_DELAY`) so the live timeline is watchable even in template mode; tests use 0.
 - `scripts/run_forever.sh` imitates systemd's `Restart=always` for local crash demos.
+- Model auto-selection: substring preference list led by `llama-3.3-70b-instruct` then Qwen 2.5 72B / Qwen3 / Kimi K2 / Mistral / gpt-oss, excluding embedding/speech/image/vision/coder/guard models; reasoning models (DeepSeek R1) last because they add latency (their `<think>` blocks are stripped). Vultr's live list could not be fetched from the build sandbox, so no model id is hardcoded; set `VULTR_MODEL` to pin one (run `scripts/check_llm.py` to list).
+- Guardrails: malformed/out-of-schema output gets exactly one repair retry; canary/foreign-URL rejections are security events and are never retried (template used, `agent:llm_output_rejected` audited).
+- Ask AccessGuard answers only from the latest run's findings JSON; cited ids must be a subset of the findings provided, else the answer is rejected.

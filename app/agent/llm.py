@@ -70,12 +70,13 @@ def choose_model(model_ids: list[str]) -> str | None:
 class VultrLLM:
     """OpenAI-compatible client pointed at Vultr Serverless Inference."""
 
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, http_client: object | None = None):
         from openai import OpenAI
 
         self.settings = settings
+        kwargs = {"http_client": http_client} if http_client is not None else {}
         self._client = OpenAI(base_url=settings.vultr_inference_base_url, api_key=settings.vultr_inference_api_key,
-                              timeout=30, max_retries=2)
+                              timeout=30, max_retries=2, **kwargs)
         self._model: str | None = settings.vultr_model.strip() or None
         self._lock = threading.Lock()
 

@@ -7,15 +7,16 @@
 - P2 Detection: R1–R10, precedence, exceptions (accepted risks), scoring, deterministic rule→action mapping. 12 findings = 12 planted risks, 0 false positives, break-glass suppressed.
 - P3 Trust layer: scrypt auth, signed session cookie, app-wide CSRF dependency, role checks with audited 403s, login rate limit, security headers/CSP, executor with 4 preconditions + replay protection, read-only enforcement tests, audit chain tests.
 - P4 Workflow: durable engine (claim via conditional UPDATE, derived next steps, 3 attempts, 30 s stuck reset), startup recovery with `system:worker_resumed`, crash hook `POST /demo/crash-after`, run page + HTMX progress partial + Recovered banner. Verified manually: crash (exit 137) → restart → resumed at enrich:4, 12/12 explanations, 0 duplicates.
+- P5 LLM: Vultr client (OpenAI SDK, timeout 30, max_retries 2, GET /models auto-selection, cached), prompts with <untrusted_data> blocks, strict schemas, canary + URL tripwires, one repair retry for malformed output, template fallbacks, call logging, budgets, Ask. Tested with a fake model and a mocked Vultr HTTP endpoint.
 
 ## In progress
-- P5 LLM
+- P6 UI
 
 ## Next
 - P4 Workflow, P5 LLM, P6 UI, P7 Containment, P8 Deploy, P9 Docs, P10 QA
 
 ## Known issues
-- None yet.
+- The build sandbox could not reach api.vultrinference.com (proxy 403), so the live-key path was verified only against a mocked Vultr endpoint. On the VM run `.venv/bin/python scripts/check_llm.py` to confirm the key and model.
 
 ## Manual steps for you
 - Replace the git email `areeba.khlaiq@users.noreply.github.com` with your real GitHub email: `git config user.email "you@example.com"` (history can be rewritten with `git rebase -r --root --exec 'git commit --amend --reset-author --no-edit'`).
