@@ -54,6 +54,6 @@ Stretch: **Ask AccessGuard** is built. **CSV upload** and **CSV export** were no
 5. Get a Vultr Serverless Inference API key.
 6. SSH in and run `sudo bash setup_vm.sh` (see DEPLOY.md), put the key in `/opt/accessguard/.env`, restart, run `scripts/check_llm.py`.
 7. Run `scripts/smoke_test.py` against the public URL, then **Reset demo data**.
-8. Take the 5 screenshots listed in README.md (save to `docs/screenshots/`) and fill in the live URL.
+8. Take the 5 screenshots listed in `docs/screenshots/README.md` and add the live URL to the README.
 9. Record the 3-minute video following DEMO_SCRIPT.md.
 10. Submit on lablab.ai using SUBMISSION.md (before the deadline); check the credit balance after the first run and after a day.

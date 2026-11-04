@@ -1,6 +1,6 @@
 # Screenshots
 
-Put the five README screenshots here (1280 px wide, light mode):
+Put the five demo screenshots here (1280 px wide, light mode):
 
 1. `1-dashboard.png`: dashboard after a review
 2. `2-finding.png`: finding detail for Dave Miller (AWS admin)
