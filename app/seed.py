@@ -16,7 +16,7 @@ from typing import Any
 from app import audit
 from app.config import Settings, get_settings
 from app.db import init_app_db, open_app, open_source_rw
-from app.models import PRIVILEGE_RANK, SOURCE_DDL
+from app.models import PRIVILEGE_RANK, READ_ROLE, SOURCE_DDL
 from app.security import hash_password
 
 COMPANY_DOMAIN = "northwind-demo.example"
@@ -51,8 +51,6 @@ ROLE_PRIVILEGE: dict[str, dict[str, str]] = {
     "okta": {"super_admin": "admin", "app_admin": "write", "user": "read"},
     "slack": {"workspace_admin": "admin", "member": "read"},
 }
-READ_ROLE = {"github": "member", "aws": "read_only", "netsuite": "viewer", "salesforce": "viewer",
-             "okta": "user", "slack": "member"}
 
 # (employee_id, name, department, title, manager_id, employment_type, status,
 #  start_days_ago, end_offset_days (positive = days ago, negative = in the future, None = none),

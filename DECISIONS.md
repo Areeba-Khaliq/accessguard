@@ -16,3 +16,7 @@ One line per decision made without asking.
 - R8 and the no-MFA modifier skip `service` accounts (non-interactive); R9 applies to `personal` accounts only (shared/service ownerless accounts are R6, break-glass is governed by exceptions).
 - Baseline lookup picks the most specific matching `title_pattern` (fnmatch); with no matching row the default is read-only.
 - Fingerprints use stable facts (dates, roles), never "days since", so they do not change from one day to the next.
+- CSRF is enforced by one app-wide FastAPI dependency (form field `csrf_token` or `X-CSRF-Token` header for HTMX), so no POST route can forget it.
+- The demo password is shown on the login page when `DEMO_MODE=1` (judges need it); if `DEMO_PASSWORD` is empty a fixed default is used and documented.
+- Executor marks an approved proposal `blocked` when the approver is non-human/unknown/under-privileged, so it can't be silently retried; replay is refused both by check and by the `executions` primary key.
+- Session cookie `Secure` flag is controlled by `COOKIE_SECURE` (set to 1 by the VM setup script) because Starlette's flag is static.

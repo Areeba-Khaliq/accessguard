@@ -5,9 +5,10 @@
 
 - P1 Data: schema for source.db/app.db, read-only + read-write connections, audit chain module, deterministic seed (45 employees, 6 apps, 176 accounts, 13 planted scenarios), ground_truth.json, reset_demo().
 - P2 Detection: R1–R10, precedence, exceptions (accepted risks), scoring, deterministic rule→action mapping. 12 findings = 12 planted risks, 0 false positives, break-glass suppressed.
+- P3 Trust layer: scrypt auth, signed session cookie, app-wide CSRF dependency, role checks with audited 403s, login rate limit, security headers/CSP, executor with 4 preconditions + replay protection, read-only enforcement tests, audit chain tests.
 
 ## In progress
-- P3 Trust layer
+- P4 Workflow
 
 ## Next
 - P4 Workflow, P5 LLM, P6 UI, P7 Containment, P8 Deploy, P9 Docs, P10 QA

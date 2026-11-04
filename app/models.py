@@ -40,6 +40,10 @@ ROLE_LABEL = {"viewer": "Viewer / Auditor", "reviewer": "Security Reviewer", "se
 
 PRIVILEGE_RANK = {"read": 1, "write": 2, "admin": 3}
 
+# The read-only role in each simulated application (target of "downgrade_to_read").
+READ_ROLE = {"github": "member", "aws": "read_only", "netsuite": "viewer", "salesforce": "viewer",
+             "okta": "user", "slack": "member"}
+
 SOURCE_DDL = """
 CREATE TABLE IF NOT EXISTS employees (
     employee_id TEXT PRIMARY KEY,

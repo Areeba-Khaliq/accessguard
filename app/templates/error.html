@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="card error-card">
+  <h1>{{ title }}</h1>
+  <p>{{ message }}</p>
+  {% if note %}<p class="muted">{{ note }}</p>{% endif %}
+  <p><a class="btn" href="{% if user %}/{% else %}/login{% endif %}">Back to {% if user %}the dashboard{% else %}sign in{% endif %}</a></p>
+</section>
+{% endblock %}
