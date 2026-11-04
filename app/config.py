@@ -15,7 +15,7 @@ DEFAULT_DEMO_PASSWORD = "AccessGuard-Demo-2026"
 class Settings(BaseSettings):
     """All tunables for AccessGuard. Secrets are only ever read from the environment."""
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True)
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", populate_by_name=True, env_ignore_empty=True)
 
     vultr_inference_api_key: str = ""
     vultr_inference_base_url: str = "https://api.vultrinference.com/v1"
@@ -29,13 +29,13 @@ class Settings(BaseSettings):
     max_llm_calls_per_run: int = 120
     max_runs_per_hour: int = 6
     # Pause between workflow steps so the live timeline is watchable in demo mode (seconds).
-    step_delay: float = Field(default=-1.0, description="-1 = auto (0.35 in demo mode, else 0)")
+    step_delay: float | None = Field(default=None, description="None = auto (0.35 in demo mode, else 0)")
     inference_price_per_1m_input: str = ""
     inference_price_per_1m_output: str = ""
 
     @property
     def effective_step_delay(self) -> float:
-        if self.step_delay >= 0:
+        if self.step_delay is not None and self.step_delay >= 0:
             return self.step_delay
         return 0.35 if self.demo_mode else 0.0
 

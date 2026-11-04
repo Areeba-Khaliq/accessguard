@@ -1,0 +1,12 @@
+# AccessGuard behind Caddy with automatic HTTPS, no domain needed.
+#
+# sslip.io turns an IP written with dashes into a hostname that resolves to that IP:
+#   VM public IP 203.0.113.10  ->  203-0-113-10.sslip.io
+# Caddy then obtains a Let's Encrypt certificate for it automatically (ports 80 and 443 must be open).
+# deploy/setup_vm.sh writes this file to /etc/caddy/Caddyfile with your VM's hostname filled in.
+
+203-0-113-10.sslip.io {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8000
+}

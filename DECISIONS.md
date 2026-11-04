@@ -33,3 +33,7 @@ One line per decision made without asking.
 - The JSON API is read-only and uses the same session cookie as the UI (state changes go through CSRF-protected forms only).
 - Containment test 7 signs a short-lived session cookie for the seeded `reviewer` user (with the app's own secret) and POSTs through the real middleware stack, so it needs no password and proves a genuine HTTP 403; if no critical proposal is open it runs the same decision function on a scratch copy.
 - Containment test 4 makes one real model call on the planted record only when a key is configured (logged as task `containment`), otherwise it uses a simulated compromised-model reply.
+- setup_vm.sh generates a random `SECRET_KEY` and `DEMO_PASSWORD` on first install and sets `COOKIE_SECURE=1`; it never overwrites an existing `.env`.
+- Caddy hostname defaults to `<public-ip-with-dashes>.sslip.io` (no domain needed); `APP_HOST=` overrides it.
+- uvicorn runs with `--proxy-headers --forwarded-allow-ips 127.0.0.1` so rate limits see the real client IP behind Caddy.
+- Blank values in `.env` mean "use the default" (`env_ignore_empty`), so a half-filled `.env` cannot crash startup.

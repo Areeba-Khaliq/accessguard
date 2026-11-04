@@ -50,3 +50,12 @@ def test_reset_restores_pristine_state(seeded):
     reset_demo(seeded, actor="admin")
     src = open_source_ro(seeded)
     assert src.execute("SELECT COUNT(*) FROM accounts WHERE status='active'").fetchone()[0] > 100
+
+
+def test_empty_env_values_use_defaults(monkeypatch):
+    from app.config import Settings
+
+    for k in ("STEP_DELAY", "MAX_RUNS_PER_HOUR", "MINUTES_PER_MANUAL_FINDING", "DEMO_MODE", "DATA_DIR"):
+        monkeypatch.setenv(k, "")
+    s = Settings()
+    assert s.max_runs_per_hour == 6 and s.minutes_per_manual_finding == 12 and s.demo_mode is True

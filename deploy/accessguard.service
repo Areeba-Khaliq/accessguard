@@ -1,0 +1,38 @@
+[Unit]
+Description=AccessGuard access-review agent (web app + workflow worker + executor)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=accessguard
+Group=accessguard
+WorkingDirectory=/opt/accessguard
+EnvironmentFile=/opt/accessguard/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+# Exactly one worker: the background workflow worker lives inside this process.
+ExecStart=/opt/accessguard/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
+# Restart=always is what brings the app back after the crash demo (exit code 137).
+Restart=always
+RestartSec=2
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/accessguard/data
+PrivateTmp=true
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+RestrictRealtime=true
+RestrictNamespaces=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

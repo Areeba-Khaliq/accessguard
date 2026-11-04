@@ -2,7 +2,7 @@
 # Local stand-in for systemd's Restart=always: restarts uvicorn 2 s after it exits
 # (needed to see the crash-and-resume demo on a laptop). On the VM, systemd does this.
 set -u
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit 1
 PY="${PYTHON:-.venv/bin/python}"
 PORT="${PORT:-8000}"
 while true; do
