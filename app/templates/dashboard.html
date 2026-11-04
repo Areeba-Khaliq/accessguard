@@ -1,5 +1,82 @@
 {% extends "base.html" %}
 {% block title %}Dashboard{% endblock %}
 {% block content %}
-<h1>Dashboard</h1>
+<section class="card hero">
+  <div>
+    <h1>User-access review, automated, with humans in charge</h1>
+    <p class="muted">AccessGuard snapshots HR and 6 applications, finds risky accounts with deterministic rules, has an LLM on Vultr Serverless Inference explain each one and draft the ticket, then waits for a human. The agent is read-only: it cannot change any access itself.</p>
+  </div>
+  <div class="stack">
+    {% if can_start %}
+    <form method="post" action="/runs">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button type="submit" class="btn btn-primary btn-big">Start access review</button>
+    </form>
+    {% else %}
+    <button class="btn btn-primary btn-big" disabled aria-describedby="why-start">Start access review</button>
+    <p id="why-start" class="small muted">Your role ({{ user.role_label }}) is read-only.</p>
+    {% endif %}
+    <p class="small muted right">Model: {% if llm_configured %}<span class="badge badge-llm">Vultr Serverless Inference</span>{% else %}<span class="badge badge-template">templates (no API key)</span>{% endif %}</p>
+  </div>
+</section>
+
+<section class="kpis" aria-label="Key figures">
+  <div class="kpi"><div class="label">Accounts reviewed</div><div class="value">{{ s.accounts_reviewed }}</div><div class="hint">active accounts, latest run</div></div>
+  <div class="kpi"><div class="label">Findings</div><div class="value">{{ s.findings }}</div>
+    <div class="sev-row">
+      {% for sev in ['critical','high','medium','low'] %}<a class="chip sev-{{ sev }}" href="/findings?severity={{ sev }}">{{ s.by_severity[sev] }} {{ sev }}</a>{% endfor %}
+    </div></div>
+  <div class="kpi"><div class="label">Pending approvals</div><div class="value">{{ s.pending }}</div><div class="hint"><a href="/approvals">open queue</a></div></div>
+  <div class="kpi"><div class="label">Executed fixes</div><div class="value">{{ s.executed }}</div><div class="hint">simulated, human-approved</div></div>
+  <div class="kpi"><div class="label">LLM calls (this run / budget)</div><div class="value">{{ s.llm_calls_run }} / {{ s.llm_budget }}</div>
+    <div class="hint">{{ s.llm_calls_total }} total · {{ s.llm_tokens }} tokens{% if s.llm_avg_latency %} · {{ s.llm_avg_latency }} ms avg{% endif %}{% if s.llm_rejected %} · {{ s.llm_rejected }} rejected by guardrails{% endif %}</div></div>
+  <div class="kpi"><div class="label">Est. analyst time saved</div><div class="value">{{ (s.minutes_saved / 60)|round(1) }} h</div>
+    <div class="hint">Assumption: {{ s.findings }} findings × {{ s.minutes_per_finding }} min of manual review each</div></div>
+</section>
+
+<div class="grid grid-2">
+  <section class="card">
+    <div class="row between"><h2>Latest review runs</h2><a href="/runs" class="small">all runs</a></div>
+    {% if s.runs %}
+    <div class="table-wrap"><table class="table compact">
+      <thead><tr><th>Run</th><th>Status</th><th>Findings</th><th>Started</th></tr></thead>
+      <tbody>{% for r in s.runs %}
+        <tr><td><a href="/runs/{{ r.id }}">#{{ r.id }}</a></td><td><span class="status status-{{ r.status }}">{{ r.status|humanize }}</span></td>
+            <td>{{ r.findings }}</td><td class="small">{{ r.created_at }}</td></tr>{% endfor %}
+      </tbody></table></div>
+    {% else %}
+    <p class="empty">No review yet. Press <strong>Start access review</strong>.</p>
+    {% endif %}
+  </section>
+  <section class="card">
+    <h2>Trust status</h2>
+    <p>
+      {% if s.chain.ok %}<span class="badge badge-ok">✔ Audit chain verified</span> {{ s.chain.count }} entries, hash-chained and append-only.
+      {% else %}<span class="badge badge-bad">✖ Audit chain broken</span> at entry index {{ s.chain.broken_index }} ({{ s.chain.reason }}).{% endif %}
+    </p>
+    <ul class="small">
+      <li>Agent connection to company systems: <strong>read-only</strong> (SQLite <code>mode=ro</code> + <code>query_only</code>).</li>
+      <li>Only the Executor writes, and only for proposals a human approved with the right role.</li>
+      <li>Model output is schema-validated and checked for prompt-injection canaries.</li>
+    </ul>
+    <p class="row"><a class="btn" href="/containment">Run containment tests</a> <a class="btn" href="/audit">Audit log</a></p>
+  </section>
+</div>
+
+{% if demo_mode and is_admin %}
+<section class="card no-print">
+  <h2>Demo controls</h2>
+  <p class="small muted">Visible to Security Admins only while <code>DEMO_MODE=1</code>. Every action here is audited.</p>
+  <div class="row">
+    <form method="post" action="/demo/crash-after?n=3" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="start" value="1">
+      <button class="btn" type="submit">Start review &amp; crash after 3 explanations</button>
+    </form>
+    <form method="post" action="/demo/reset" class="inline" data-confirm="Reset all demo data and the audit log to the pristine seeded state?">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}">
+      <button class="btn btn-danger" type="submit">Reset demo data</button>
+    </form>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

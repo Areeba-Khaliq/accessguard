@@ -1,0 +1,7 @@
+<section class="card">
+  <div class="row between"><h2>Answer</h2>
+    {% if result.source == 'llm' %}<span class="badge badge-llm">LLM</span>{% else %}<span class="badge badge-template" title="{{ result.rejected_reason or 'No model configured' }}">Template (keyword search)</span>{% endif %}</div>
+  <p class="answer">{{ result.answer }}</p>
+  {% if result.cited %}<p class="citations small">Cited findings: {% for i in result.cited %}<a href="/findings/{{ i }}">#{{ i }}</a>{% endfor %}</p>{% endif %}
+  {% if result.rejected_reason %}<p class="small muted">Model answer not used: {{ result.rejected_reason }}</p>{% endif %}
+</section>

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Ask AccessGuard{% endblock %}
+{% block content %}
+<h1>Ask AccessGuard</h1>
+<p class="muted">Questions are answered only from the latest review's findings (passed to the model as data, no tools, no database access). Answers cite finding ids.</p>
+<form class="card stack" method="post" action="/ask" hx-post="/ask" hx-target="#answer" hx-swap="innerHTML" hx-indicator="#ask-spinner">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <label>Question<input name="question" maxlength="500" required value="{{ question }}" placeholder="Who still has AWS admin but left the company?" list="examples"></label>
+  <datalist id="examples">{% for e in examples %}<option value="{{ e }}">{% endfor %}</datalist>
+  <div class="row"><button class="btn btn-primary" type="submit">Ask</button><span id="ask-spinner" class="htmx-indicator small muted">Thinking…</span></div>
+  <p class="small muted">Try: {% for e in examples %}<code>{{ e }}</code>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+</form>
+<div id="answer" aria-live="polite">{% if result %}{% include "_ask_answer.html" %}{% endif %}</div>
+{% endblock %}

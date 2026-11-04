@@ -29,3 +29,5 @@ One line per decision made without asking.
 - Model auto-selection: substring preference list led by `llama-3.3-70b-instruct` then Qwen 2.5 72B / Qwen3 / Kimi K2 / Mistral / gpt-oss, excluding embedding/speech/image/vision/coder/guard models; reasoning models (DeepSeek R1) last because they add latency (their `<think>` blocks are stripped). Vultr's live list could not be fetched from the build sandbox, so no model id is hardcoded; set `VULTR_MODEL` to pin one (run `scripts/check_llm.py` to list).
 - Guardrails: malformed/out-of-schema output gets exactly one repair retry; canary/foreign-URL rejections are security events and are never retried (template used, `agent:llm_output_rejected` audited).
 - Ask AccessGuard answers only from the latest run's findings JSON; cited ids must be a subset of the findings provided, else the answer is rejected.
+- Approvals queue, dashboard KPIs and Ask use the latest run; older runs stay browsable at /runs and /findings?run=N.
+- The JSON API is read-only and uses the same session cookie as the UI (state changes go through CSRF-protected forms only).

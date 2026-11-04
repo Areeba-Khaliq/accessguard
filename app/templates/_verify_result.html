@@ -1,0 +1,2 @@
+{% if r.ok %}<span class="badge badge-ok">✔ Chain intact: {{ r.count }} entries verified</span>
+{% else %}<span class="badge badge-bad">✖ Chain broken at index {{ r.broken_index }} (entry #{{ r.broken_id }}): {{ r.reason }}</span>{% endif %}

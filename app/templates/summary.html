@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Executive summary · run #{{ run.id }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Access review report: run #{{ run.id }}</h1>
+    <p class="muted">Executive summary and audit evidence. Mock data: simulated company systems.</p>
+  </div>
+  <div class="row no-print"><button class="btn btn-primary" type="button" data-print>Print / save as PDF</button><a class="btn" href="/runs/{{ run.id }}">Run page</a></div>
+</div>
+<section class="card">
+  <h2>Review metadata</h2>
+  <dl class="kv">
+    <dt>Run id</dt><dd>{{ run.id }}</dd>
+    <dt>Status</dt><dd>{{ run.status|humanize }}</dd>
+    <dt>Started</dt><dd>{{ run.created_at }} by {{ run.created_by }}</dd>
+    <dt>Finished</dt><dd>{{ run.finished_at or 'not yet (decisions pending)' }}</dd>
+    <dt>Input hash (SHA-256 of source data)</dt><dd><code class="small">{{ run.input_hash or 'pending' }}</code></dd>
+    <dt>Model</dt><dd>{% if llm.n %}{{ llm.models }} on Vultr Serverless Inference: {{ llm.n }} calls, {{ llm.pt }} prompt + {{ llm.ct }} completion tokens{% else %}templates only (no model calls){% endif %}</dd>
+    <dt>Audit chain at report time</dt><dd>{% if chain.ok %}✔ intact ({{ chain.count }} entries){% else %}✖ broken at index {{ chain.broken_index }}{% endif %}</dd>
+  </dl>
+</section>
+<section class="card">
+  <div class="row between"><h2>Executive summary</h2>
+    {% if run.executive_summary_source == 'llm' %}<span class="badge badge-llm">LLM</span>{% elif run.executive_summary %}<span class="badge badge-template">Template</span>{% endif %}</div>
+  {% if run.executive_summary %}<pre class="answer">{{ run.executive_summary }}</pre>{% else %}<p class="muted">Written after all findings are explained.</p>{% endif %}
+</section>
+<section class="card table-wrap">
+  <h2>Findings and decisions ({{ rows|length }})</h2>
+  {% if rows %}
+  <table class="table compact responsive">
+    <thead><tr><th>#</th><th>Severity</th><th>Finding</th><th>Fix</th><th>Status</th><th>Decided by</th><th>Executed</th></tr></thead>
+    <tbody>{% for r in rows %}
+      <tr>
+        <td data-label="#"><a href="/findings/{{ r.id }}">{{ r.id }}</a></td>
+        <td data-label="Severity"><span class="chip sev-{{ r.severity }}">{{ r.severity }}</span> {{ r.score }}</td>
+        <td data-label="Finding" class="title-cell">{{ r.title }}<br><span class="small muted">{{ r.rule_id }} · {{ r.account_id }}</span></td>
+        <td data-label="Fix">{{ r.action|humanize if r.action else '' }}</td>
+        <td data-label="Status"><span class="status status-{{ r.status }}">{{ r.status }}</span></td>
+        <td data-label="Decided">{% if r.decided_by %}{{ r.decided_by }}<br><span class="small muted">{{ r.decided_at }}</span>{% if r.decision_note %}<br><span class="small">“{{ r.decision_note }}”</span>{% endif %}{% else %}—{% endif %}</td>
+        <td data-label="Executed">{% if r.executed_at %}{{ r.executed_at }}<br><span class="small muted">{{ r.execution_result }}</span>{% else %}—{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No findings.</p>{% endif %}
+</section>
+<section class="card">
+  <h2>Accepted risks (documented exceptions)</h2>
+  {% if risks %}<ul>{% for a in risks %}<li><strong>{{ a.account_id }}</strong> {{ a.rule_id }} {{ a.rule_name }}: exception until {{ a.exception_until }} ({{ a.exception_reason }})</li>{% endfor %}</ul>
+  {% else %}<p class="muted">None.</p>{% endif %}
+</section>
+{% endblock %}

@@ -269,10 +269,10 @@ def build_dataset(today: date | None = None) -> dict[str, Any]:
     # 1. Dave Miller: terminated ~6 months ago; SSO and Slack were disabled, but local AWS + GitHub remain.
     revoke("Dave Miller", "okta", "slack")
     dave_aws = get("Dave Miller", "aws", "admin")
-    dave_aws.update(last_login=b.iso(150), justification="Production on-call (DevOps).")
+    dave_aws.update(last_login=b.iso(185), justification="Production on-call (DevOps).")
     dave_gh = get("Dave Miller", "github", "maintainer")
     promote(dave_gh, "org_owner")
-    dave_gh.update(last_login=b.iso(176), justification="Org owner to manage CI runners.")
+    dave_gh.update(last_login=b.iso(190), justification="Org owner to manage CI runners.")
     gt.append(_gt(1, "Dave Miller terminated ~6 months ago, still AWS admin", dave_aws, ["R1"], "critical"))
     gt.append(_gt(1, "Dave Miller terminated ~6 months ago, still GitHub org owner", dave_gh, ["R1"], "critical"))
 

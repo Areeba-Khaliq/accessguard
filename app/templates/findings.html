@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Findings{% endblock %}
+{% macro sortlink(key, label) -%}
+<a href="?run={{ run.id if run else '' }}&severity={{ f.severity }}&app={{ f.app }}&rule={{ f.rule }}&status={{ f.status }}&sort={{ key }}&dir={{ 'asc' if f.sort == key and f.dir == 'desc' else 'desc' }}">{{ label }}{% if f.sort == key %} {{ '▲' if f.dir == 'asc' else '▼' }}{% endif %}</a>
+{%- endmacro %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Findings</h1>
+    {% if run %}<p class="muted">Run <a href="/runs/{{ run.id }}">#{{ run.id }}</a> · {{ run.status|humanize }} · started {{ run.created_at }}</p>{% endif %}
+  </div>
+  {% if run %}<a class="btn" href="/summary/{{ run.id }}">Executive summary</a>{% endif %}
+</div>
+{% if not run %}
+<div class="card empty">No review has run yet. <a href="/">Start an access review</a> from the dashboard.</div>
+{% else %}
+<nav class="tabs" aria-label="Finding views">
+  <a href="/findings?run={{ run.id }}" {% if tab != 'accepted' %}aria-current="page"{% endif %}>Findings ({{ rows|length }})</a>
+  <a href="/findings?run={{ run.id }}&tab=accepted" {% if tab == 'accepted' %}aria-current="page"{% endif %}>Accepted risks ({{ risks|length }})</a>
+</nav>
+{% if tab == 'accepted' %}
+<section class="card">
+  <p class="muted">Rule hits suppressed by a documented, unexpired exception. They are visible for the auditor but not counted in the risk total.</p>
+  {% if risks %}
+  <div class="table-wrap"><table class="table responsive">
+    <thead><tr><th>Account</th><th>Rule that would fire</th><th>App</th><th>Exception until</th><th>Reason</th></tr></thead>
+    <tbody>{% for a in risks %}
+      <tr><td data-label="Account" class="title-cell"><strong>{{ a.title }}</strong><br><code class="small">{{ a.account_id }}</code></td>
+          <td data-label="Rule">{{ a.rule_id }} {{ a.rule_name }}</td><td data-label="App">{{ a.app_name }}</td>
+          <td data-label="Until">{{ a.exception_until }}</td><td data-label="Reason">{{ a.exception_reason }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<p class="empty">No accepted risks in this run.</p>{% endif %}
+</section>
+{% else %}
+<form class="card filters no-print" method="get" action="/findings">
+  <input type="hidden" name="run" value="{{ run.id }}">
+  <label>Severity<select name="severity"><option value="">All</option>{% for s in ['critical','high','medium','low'] %}<option value="{{ s }}" {% if f.severity == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></label>
+  <label>App<select name="app"><option value="">All</option>{% for k, n in apps.items() %}<option value="{{ k }}" {% if f.app == k %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></label>
+  <label>Rule<select name="rule"><option value="">All</option>{% for k, r in rules.items() %}<option value="{{ k }}" {% if f.rule == k %}selected{% endif %}>{{ k }} {{ r[0] }}</option>{% endfor %}</select></label>
+  <label>Status<select name="status"><option value="">All</option>{% for s in ['proposed','approved','executed','rejected','blocked','failed'] %}<option value="{{ s }}" {% if f.status == s %}selected{% endif %}>{{ s|capitalize }}</option>{% endfor %}</select></label>
+  <button class="btn" type="submit">Filter</button>
+  <a class="btn" href="/findings?run={{ run.id }}">Clear</a>
+</form>
+<section class="card table-wrap">
+  {% if rows %}
+  <table class="table responsive">
+    <thead><tr>
+      <th>{{ sortlink('severity', 'Severity') }}</th><th>{{ sortlink('score', 'Score') }}</th><th>{{ sortlink('title', 'Finding') }}</th>
+      <th>{{ sortlink('app', 'App') }}</th><th>{{ sortlink('rule', 'Rule') }}</th><th>Proposed fix</th><th>{{ sortlink('status', 'Status') }}</th><th>Text</th>
+    </tr></thead>
+    <tbody>{% for r in rows %}
+      <tr>
+        <td data-label="Severity"><span class="chip sev-{{ r.severity }}">{{ r.severity }}</span></td>
+        <td data-label="Score">{{ r.score }}</td>
+        <td data-label="Finding" class="title-cell"><a href="/findings/{{ r.id }}">{{ r.title }}</a></td>
+        <td data-label="App">{{ r.app_name }}</td>
+        <td data-label="Rule" class="nowrap" title="{{ r.rule_name }}">{{ r.rule_id }}</td>
+        <td data-label="Fix">{{ r.action|humanize if r.action else '…' }}{% if r.requires_role == 'security_admin' %} <span class="badge" title="Requires Security Admin approval">admin</span>{% endif %}</td>
+        <td data-label="Status"><span class="status status-{{ r.proposal_status or 'pending' }}">{{ r.proposal_status or 'pending' }}</span></td>
+        <td data-label="Text">{% if r.expl_source == 'llm' %}<span class="badge badge-llm">LLM</span>{% elif r.expl_source %}<span class="badge badge-template">Template</span>{% else %}…{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">No findings match these filters.</p>{% endif %}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

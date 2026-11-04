@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Approvals{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Approval queue</h1>
+    <p class="muted">{% if run %}Proposals from run <a href="/runs/{{ run.id }}">#{{ run.id }}</a> waiting for a human decision.{% endif %}
+      Bulk decisions are limited to non-critical items that a Security Reviewer may decide; each one is checked and audited individually.</p>
+  </div>
+</div>
+{% if not items %}
+<div class="card empty">Nothing waiting for a decision.{% if not run %} <a href="/">Start an access review</a>.{% endif %}</div>
+{% else %}
+<form method="post" action="/approvals/bulk" class="card">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="table-wrap">
+  <table class="table responsive">
+    <thead><tr>
+      <th><input type="checkbox" data-select-all="proposal_id" aria-label="Select all eligible"></th>
+      <th>Severity</th><th>Finding</th><th>Proposed fix</th><th>Needs</th><th>Can you decide?</th>
+    </tr></thead>
+    <tbody>{% for it in items %}
+      <tr>
+        <td data-label="Select"><input type="checkbox" name="proposal_id" value="{{ it.id }}" aria-label="Select proposal {{ it.id }}" {% if not it.bulk_ok %}disabled{% endif %}></td>
+        <td data-label="Severity"><span class="chip sev-{{ it.severity }}">{{ it.severity }}</span></td>
+        <td data-label="Finding" class="title-cell"><a href="/findings/{{ it.finding_id }}">{{ it.title }}</a><br><span class="small muted">{{ it.rule_id }} {{ it.rule_name }}</span></td>
+        <td data-label="Fix">{{ it.action|humanize }}</td>
+        <td data-label="Needs">{{ role_labels[it.requires_role] }}</td>
+        <td data-label="You">{% if it.blocked_reason %}<span class="small muted">{{ it.blocked_reason }}</span>{% elif not it.bulk_ok %}<a href="/findings/{{ it.finding_id }}">decide individually</a>{% else %}<span class="small">yes</span>{% endif %}</td>
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if user.has_role('reviewer') %}
+  <div class="row">
+    <label class="grow">Note (applies to each selected item)<input name="note" maxlength="500" placeholder="optional"></label>
+  </div>
+  <div class="row">
+    <button class="btn btn-ok" name="decision" value="approve" type="submit">Approve selected</button>
+    <button class="btn btn-danger" name="decision" value="reject" type="submit">Reject selected</button>
+  </div>
+  {% else %}
+  <p class="why-disabled">Your role ({{ user.role_label }}) is read-only.</p>
+  {% endif %}
+</form>
+{% endif %}
+{% endblock %}
