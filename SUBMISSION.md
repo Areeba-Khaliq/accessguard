@@ -77,7 +77,7 @@ matters*, and the green **Approve fix** button in view. 1280 px wide, light mode
 
 ## Final submission checklist
 
-- [ ] GitHub repository is **public** and pushed (all commits authored by Areeba Khlaiq).
+- [ ] GitHub repository is **public** and pushed (all commits authored by Areeba Khaliq).
 - [ ] README has the live URL added; screenshots from `docs/screenshots/README.md` taken.
 - [ ] Public URL works in an **incognito window** on desktop and phone; `/health` is OK; `scripts/smoke_test.py` passes against it (then **Reset demo data**).
 - [ ] Demo video (≈ 3 min, follows `DEMO_SCRIPT.md`) uploaded and linked.

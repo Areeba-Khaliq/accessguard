@@ -18,6 +18,17 @@ Snapshot → Detect (rules) → Explain (LLM) → Propose fix → Human approval
 - **Audit log.** Every step is written to a tamper-evident, hash-chained log.
 - **Crash-safe.** If the process dies mid-review, it resumes where it stopped without repeating work.
 
+## Results
+
+- Ten detection rules (orphaned and expired access, dormant admins, over-privilege, separation-of-duties and
+  self-approval conflicts, shared admin accounts, missing MFA, orphan accounts, transfer privilege creep).
+- On the seeded test data the rules find all 12 planted risks with no false positives, and documented
+  exceptions are suppressed.
+- A containment page runs seven attacks against the system (agent writes, forged approvals, prompt injection,
+  out-of-enum actions, audit-log tampering, under-privileged approvals) and shows each one blocked.
+- 111 automated tests (`pytest`), covering detection, scoring, the workflow, the audit chain, LLM guardrails
+  and access control.
+
 ## Vultr services
 
 - **Vultr Cloud Compute**: one VM runs the whole backend (web app, workflow worker, agent, executor, SQLite).
@@ -56,4 +67,4 @@ See [DEPLOY.md](DEPLOY.md) to deploy on a Vultr VM.
 
 ## License
 
-MIT. Built by Areeba Khlaiq.
+MIT. Built by Areeba Khaliq.
