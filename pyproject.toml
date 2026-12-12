@@ -5,7 +5,7 @@ description = "AI access-review agent: finds risky accounts, explains the risk, 
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-authors = [{ name = "Areeba Khlaiq" }]
+authors = [{ name = "Areeba Khaliq" }]
 
 [tool.ruff]
 line-length = 120
